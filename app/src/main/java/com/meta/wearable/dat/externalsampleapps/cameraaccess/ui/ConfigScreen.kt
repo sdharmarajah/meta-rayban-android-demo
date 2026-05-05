@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardOptions.Companion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.BugReport
@@ -64,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,7 +92,6 @@ fun ConfigScreen(
     val testHealthResult by viewModel.testHealthResult.collectAsState()
 
     var showResetDialog by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         viewModel.clearHealthTestResult()
@@ -273,6 +275,25 @@ fun ConfigScreen(
                     )
                 }
 
+                item {
+                    ConfigTextField(
+                        label = "Image Quality",
+                        value = tempSettings!!.imageQuality.toString(),
+                        onValueChange = { newValue ->
+                            val imageQuality = newValue.toIntOrNull() ?: 0
+                            viewModel.updateSetting {
+                                it.copy(
+                                    imageQuality = imageQuality.coerceIn(0,100)
+                                )
+                            }
+                        },
+                        placeholder = "80",
+                        helperText = "Image Quality. e.g 0 to 100",
+                        maxLines = 1,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                    )
+                }
+
                 // Current Configuration Summary
                 item {
                     ConfigSectionHeader(
@@ -373,7 +394,8 @@ fun ConfigTextField(
     isUrl: Boolean = false,
     isMonospace: Boolean = false,
     maxLines: Int = 2,
-    isSecret: Boolean = false
+    isSecret: Boolean = false,
+    keyboardOptions: KeyboardOptions =  KeyboardOptions.Default
 ) {
     var isPasswordVisible by remember { mutableStateOf(!isSecret) }
 
@@ -398,6 +420,7 @@ fun ConfigTextField(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
+                keyboardOptions = keyboardOptions,
                 placeholder = { Text(placeholder, fontSize = 13.sp) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(8.dp),

@@ -1,8 +1,10 @@
 // presentation/screens/SessionDetailScreen.kt
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.sessions
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -399,10 +401,6 @@ fun SessionInfoCard(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            // Open preview URL in browser
-                            // Handle URL opening
-                        }
                 ) {
                     Icon(
                         Icons.Default.OpenInBrowser,
@@ -581,9 +579,6 @@ fun DraftInfoCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            // Open URL in browser
-                        }
                 ) {
                     Icon(
                         Icons.Default.Launch,
@@ -689,6 +684,7 @@ fun TimelineEventItem(event: UploadEventEntity) {
                         tint = Color(0xFF4CAF50)
                     )
                 }
+
                 event.eventType.contains("FAILED") || event.eventType.contains("ERROR") -> {
                     Icon(
                         Icons.Default.Error,
@@ -697,6 +693,7 @@ fun TimelineEventItem(event: UploadEventEntity) {
                         tint = Color(0xFFF44336)
                     )
                 }
+
                 else -> {
                     Icon(
                         Icons.Default.FiberManualRecord,
@@ -755,7 +752,11 @@ fun RawDataCard(session: SessionEntity) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { isExpanded = !isExpanded }
+                .clickable(
+                    indication = LocalIndication.current,
+                    interactionSource = remember { MutableInteractionSource() }) {
+                    isExpanded = !isExpanded
+                }
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

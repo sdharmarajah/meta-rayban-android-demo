@@ -1,10 +1,12 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.sessions
 
+import androidx.compose.foundation.LocalIndication
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.data.database.entities.SessionEntity
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.viewmodels.SessionsViewModel
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,24 +36,11 @@ fun SessionsListScreen(
 ) {
     val sessions by viewModel.sessions.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
-    val filterStatus by viewModel.filterStatus.collectAsState()
 
     var showDeleteDialog by remember { mutableStateOf(false) }
     var selectedSessionForDelete by remember { mutableStateOf<SessionEntity?>(null) }
 
     val scope = rememberCoroutineScope()
-
-    // Status filter options
-    val statusOptions = listOf(
-        "all" to "All Sessions",
-        "created" to "Created",
-        "uploading" to "Uploading",
-        "uploaded" to "Uploaded",
-        "processing" to "Processing",
-        "ready" to "Ready",
-        "published" to "Published",
-        "failed" to "Failed"
-    )
 
     Scaffold(
         topBar = {
@@ -63,8 +52,6 @@ fun SessionsListScreen(
                     )
                 },
                 actions = {
-
-
                     // Delete all button
                     if (sessions.isNotEmpty()) {
                         IconButton(onClick = { showDeleteDialog = true }) {
@@ -91,9 +78,11 @@ fun SessionsListScreen(
                 isLoading && sessions.isEmpty() -> {
                     LoadingScreen()
                 }
+
                 sessions.isEmpty() -> {
                     EmptySessionsScreen()
                 }
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -101,17 +90,17 @@ fun SessionsListScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         // Filter indicator
-                    /*    if (filterStatus != null) {
-                            item {
-                                FilterChip(
-                                    onClick = { viewModel.setFilterStatus(null) },
-                                    label = {
-                                        Text("Filter: ${statusOptions.find { it.first == filterStatus }?.second ?: filterStatus}")
-                                    },
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }*/
+                        /*    if (filterStatus != null) {
+                                item {
+                                    FilterChip(
+                                        onClick = { viewModel.setFilterStatus(null) },
+                                        label = {
+                                            Text("Filter: ${statusOptions.find { it.first == filterStatus }?.second ?: filterStatus}")
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }*/
 
                         // Session items
                         items(sessions, key = { it.sessionId }) { session ->
@@ -198,7 +187,9 @@ fun SessionCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(
+                onClick = onClick, indication = LocalIndication.current,
+                interactionSource = remember { MutableInteractionSource() }),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(

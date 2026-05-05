@@ -44,6 +44,7 @@ import com.meta.wearable.dat.core.types.PermissionStatus
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.BottomNavItemLocal
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.RayBanNavGraph
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.sessions.BottomNavigationBar
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.ui.theme.MyTheme
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellableContinuation
@@ -99,42 +100,44 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val navController = rememberNavController()
+            MyTheme {
+                val navController = rememberNavController()
 
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = navBackStackEntry?.destination?.route
 
-            // Show bottom bar only on top-level destinations
-            val shouldShowBottomBar = currentRoute in listOf(
-                BottomNavItemLocal.Sessions.route,
-                BottomNavItemLocal.Home.route,
-                BottomNavItemLocal.Settings.route
-            )
+                // Show bottom bar only on top-level destinations
+                val shouldShowBottomBar = currentRoute in listOf(
+                    BottomNavItemLocal.Sessions.route,
+                    BottomNavItemLocal.Home.route,
+                    BottomNavItemLocal.Settings.route
+                )
 
-            Scaffold(
-                bottomBar = {
-                    if (shouldShowBottomBar) {
-                        BottomNavigationBar(
-                            navController = navController,
-                            currentRoute = currentRoute ?: BottomNavItemLocal.Home.route
-                        )
+                Scaffold(
+                    bottomBar = {
+                        if (shouldShowBottomBar) {
+                            BottomNavigationBar(
+                                navController = navController,
+                                currentRoute = currentRoute ?: BottomNavItemLocal.Home.route
+                            )
+                        }
                     }
+                ) { paddingValues ->
+
+                    val contentPadding = PaddingValues(
+                        top = 0.dp,
+                        bottom = paddingValues.calculateBottomPadding(),
+                        start = paddingValues.calculateStartPadding(LayoutDirection.Ltr),
+                        end = paddingValues.calculateEndPadding(LayoutDirection.Ltr)
+                    )
+
+                    RayBanNavGraph(
+                        viewModel = viewModel,
+                        onRequestWearablesPermission = ::requestWearablesPermission,
+                        modifier = Modifier.padding(contentPadding),
+                        navController = navController
+                    )
                 }
-            ) { paddingValues ->
-
-                val contentPadding = PaddingValues(
-                    top = 0.dp,
-                    bottom = paddingValues.calculateBottomPadding(),
-                    start = paddingValues.calculateStartPadding(LayoutDirection.Ltr),
-                    end = paddingValues.calculateEndPadding(LayoutDirection.Ltr)
-                )
-
-                RayBanNavGraph(
-                    viewModel = viewModel,
-                    onRequestWearablesPermission = ::requestWearablesPermission,
-                    modifier = Modifier.padding(contentPadding),
-                    navController = navController
-                )
             }
         }
     }

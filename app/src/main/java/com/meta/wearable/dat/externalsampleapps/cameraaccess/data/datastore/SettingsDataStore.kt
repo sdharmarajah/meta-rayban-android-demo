@@ -24,6 +24,7 @@ class SettingsDataStore @Inject constructor(
         val STATUS_PATH_TEMPLATE = stringPreferencesKey("status_path_template")
         val SOURCE_LABEL = stringPreferencesKey("source_label")
         val DEMO_LABEL = stringPreferencesKey("demo_label")
+        val IMAGE_QUALITY = intPreferencesKey("imgage_quality")
 
         // Default Values
         const val DEFAULT_BASE_URL = "https://shopify-demo-backend.vercel.app"
@@ -41,80 +42,22 @@ class SettingsDataStore @Inject constructor(
             preferences[BACKEND_BASE_URL] ?: DEFAULT_BASE_URL
         }
 
-    val uploadUrlPathFlow: Flow<String> = context.dataStore.data
-        .map { preferences ->
-            preferences[UPLOAD_URL_PATH] ?: DEFAULT_UPLOAD_URL_PATH
-        }
-
-    val captureCompletePathFlow: Flow<String> = context.dataStore.data
-        .map { preferences ->
-            preferences[CAPTURE_COMPLETE_PATH] ?: DEFAULT_CAPTURE_COMPLETE_PATH
-        }
-
-    val healthCheckPathFlow: Flow<String> = context.dataStore.data
-        .map { preferences ->
-            preferences[HEALTH_CHECK_PATH] ?: DEFAULT_HEALTH_CHECK_PATH
-        }
-
-    val sourceLabelFlow: Flow<String> = context.dataStore.data
-        .map { preferences ->
-            preferences[SOURCE_LABEL] ?: DEFAULT_SOURCE_LABEL
-        }
-
     val demoSettingsFlow: Flow<DemoSettings> = context.dataStore.data
         .map { preferences ->
             DemoSettings(
                 baseUrl = preferences[BACKEND_BASE_URL] ?: DEFAULT_BASE_URL,
                 uploadUrlPath = preferences[UPLOAD_URL_PATH] ?: DEFAULT_UPLOAD_URL_PATH,
-                captureCompletePath = preferences[CAPTURE_COMPLETE_PATH] ?: DEFAULT_CAPTURE_COMPLETE_PATH,
+                captureCompletePath = preferences[CAPTURE_COMPLETE_PATH]
+                    ?: DEFAULT_CAPTURE_COMPLETE_PATH,
                 healthCheckPath = preferences[HEALTH_CHECK_PATH] ?: DEFAULT_HEALTH_CHECK_PATH,
-                statusPathTemplate = preferences[STATUS_PATH_TEMPLATE] ?: DEFAULT_STATUS_PATH_TEMPLATE,
+                statusPathTemplate = preferences[STATUS_PATH_TEMPLATE]
+                    ?: DEFAULT_STATUS_PATH_TEMPLATE,
                 sourceLabel = preferences[SOURCE_LABEL] ?: DEFAULT_SOURCE_LABEL,
-                demoLabel = preferences[DEMO_LABEL] ?: DEFAULT_DEMO_LABEL
+                demoLabel = preferences[DEMO_LABEL] ?: DEFAULT_DEMO_LABEL,
+                imageQuality = preferences[IMAGE_QUALITY] ?: 80
             )
         }
 
-    suspend fun saveBackendBaseUrl(url: String) {
-        context.dataStore.edit { preferences ->
-            preferences[BACKEND_BASE_URL] = url
-        }
-    }
-
-    suspend fun saveUploadUrlPath(path: String) {
-        context.dataStore.edit { preferences ->
-            preferences[UPLOAD_URL_PATH] = path
-        }
-    }
-
-    suspend fun saveCaptureCompletePath(path: String) {
-        context.dataStore.edit { preferences ->
-            preferences[CAPTURE_COMPLETE_PATH] = path
-        }
-    }
-
-    suspend fun saveHealthCheckPath(path: String) {
-        context.dataStore.edit { preferences ->
-            preferences[HEALTH_CHECK_PATH] = path
-        }
-    }
-
-    suspend fun saveStatusPathTemplate(template: String) {
-        context.dataStore.edit { preferences ->
-            preferences[STATUS_PATH_TEMPLATE] = template
-        }
-    }
-
-    suspend fun saveSourceLabel(label: String) {
-        context.dataStore.edit { preferences ->
-            preferences[SOURCE_LABEL] = label
-        }
-    }
-
-    suspend fun saveDemoLabel(label: String) {
-        context.dataStore.edit { preferences ->
-            preferences[DEMO_LABEL] = label
-        }
-    }
 
     suspend fun saveAllSettings(settings: DemoSettings) {
         context.dataStore.edit { preferences ->
@@ -125,6 +68,7 @@ class SettingsDataStore @Inject constructor(
             preferences[STATUS_PATH_TEMPLATE] = settings.statusPathTemplate
             preferences[SOURCE_LABEL] = settings.sourceLabel
             preferences[DEMO_LABEL] = settings.demoLabel
+            preferences[IMAGE_QUALITY] = settings.imageQuality
         }
     }
 
@@ -137,6 +81,7 @@ class SettingsDataStore @Inject constructor(
             preferences.remove(STATUS_PATH_TEMPLATE)
             preferences.remove(SOURCE_LABEL)
             preferences.remove(DEMO_LABEL)
+            preferences.remove(IMAGE_QUALITY)
         }
     }
 }
@@ -148,7 +93,8 @@ data class DemoSettings(
     val healthCheckPath: String,
     val statusPathTemplate: String,
     val sourceLabel: String,
-    val demoLabel: String
+    val demoLabel: String,
+    val imageQuality: Int
 ) {
     fun getFullUploadUrl(): String = "$baseUrl$uploadUrlPath"
     fun getFullCaptureCompleteUrl(): String = "$baseUrl$captureCompletePath"

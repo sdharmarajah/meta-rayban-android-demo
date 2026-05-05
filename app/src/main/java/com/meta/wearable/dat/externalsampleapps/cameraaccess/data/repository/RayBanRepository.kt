@@ -285,8 +285,7 @@ class RayBanRepository @Inject constructor(
         try {
             // Step 1: Compress image
             emit(UploadProgress.Compressing)
-
-            val compressedImage = imageCompressor.compressImage(imageUri)
+            val compressedImage = imageCompressor.compressImage(imageUri, quality = settings.imageQuality)
             if (compressedImage == null) {
                 emit(UploadProgress.Error("Failed to compress image"))
                 return@flow
