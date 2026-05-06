@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2" project="cameraaccess">
 
+    <!-- App -->
+    <string name="app_name" description="App launcher label">Amazon Demo</string>
+    <string name="disconnect_from_glasses" description="Content description for the disconnect icon">Disconnect from glasses</string>
+
+    <!-- Upload Progress Dialog -->
+    <string name="upload_dialog_title_uploading" description="Title shown while uploading">Uploading Image</string>
+    <string name="upload_dialog_title_failed" description="Title shown when upload fails">Upload Failed</string>
+    <string name="upload_dialog_default_progress" description="Default progress text">Please wait...</string>
+    <string name="upload_dialog_ok" description="OK button on upload error dialog">OK</string>
+    <string name="upload_success_snackbar" description="Snackbar shown when upload completes">Photo uploaded</string>
+    <string name="retake" description="Retake photo button">Retake</string>
+
     <!-- Home Screen -->
     <string name="register_button_title" description="Connect App">Connect my glasses</string>
     <string name="unregister_button_title" description="Disconnect App">Disconnect</string>
@@ -27,7 +39,7 @@
     <string name="photo_captured" description="Photo Captured">Photo Captured</string>
     <string name ="captured_photo" description="Captured Photo">Captured Photo</string>
     <string name ="capture_photo" description="Capture Photo">Capture Photo</string>
-    <string name="share" description="Share">Upload</string>
+    <string name="upload" description="Upload button label">Upload</string>
 
     <!-- Mock Device Kit Screen -->
     <string name="mock_device_kit_title" description="Mock Device Kit Title">Mock Device Kit</string>
@@ -62,7 +74,7 @@
 
     <!-- Getting Started Sheet -->
     <string name="getting_started_title" description="Getting Started sheet title">Getting started</string>
-    <string name="getting_started_tip_permission" description="Tip about camera permission">First, Camera Access needs permission to use your glasses camera.</string>
+    <string name="getting_started_tip_permission" description="Tip about camera permission">First, Amazon Demo needs permission to use your glasses camera.</string>
     <string name="getting_started_tip_led" description="Tip about capture LED">The capture LED lets others know when you\'re capturing content or going live.</string>
     <string name="getting_started_tip_photo" description="Tip about photo capture">Capture photos by tapping the camera button.</string>
     <string name="getting_started_continue" description="Continue button">Continue</string>

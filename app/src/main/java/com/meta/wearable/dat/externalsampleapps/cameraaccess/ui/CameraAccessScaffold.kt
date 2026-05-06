@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -52,11 +53,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.facebook.fbjni.BuildConfig
 import com.meta.wearable.dat.core.types.Permission
 import com.meta.wearable.dat.core.types.PermissionStatus
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.viewmodels.MainViewModel
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.wearables.WearablesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,13 +72,21 @@ fun CameraAccessScaffold(
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
+  val successSnackbarHostState = remember { SnackbarHostState() }
   val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+  val mainViewModel: MainViewModel = hiltViewModel()
+  val context = LocalContext.current
 
-  // Observe recent errors and show snackbar
   LaunchedEffect(uiState.recentError) {
     uiState.recentError?.let { errorMessage ->
       snackbarHostState.showSnackbar(errorMessage)
       viewModel.clearRecentError()
+    }
+  }
+
+  LaunchedEffect(Unit) {
+    mainViewModel.snackbarMessageEvent.collect { messageResId ->
+      successSnackbarHostState.showSnackbar(context.getString(messageResId))
     }
   }
 
@@ -111,8 +123,33 @@ fun CameraAccessScaffold(
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.Error,
-                    contentDescription = "Camera Access error",
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(data.visuals.message)
+              }
+            }
+          },
+      )
+
+      SnackbarHost(
+          hostState = successSnackbarHostState,
+          modifier =
+              Modifier.align(Alignment.BottomCenter)
+                  .navigationBarsPadding()
+                  .padding(horizontal = 16.dp, vertical = 32.dp),
+          snackbar = { data ->
+            Snackbar(
+                shape = RoundedCornerShape(24.dp),
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(data.visuals.message)

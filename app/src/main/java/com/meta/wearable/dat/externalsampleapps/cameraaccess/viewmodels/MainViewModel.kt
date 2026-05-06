@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.data.datastore.DemoSettings
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.data.models.CaptureCompleteResponse
 import com.meta.wearable.dat.externalsampleapps.cameraaccess.data.repository.RayBanRepository
@@ -39,6 +40,9 @@ class MainViewModel @Inject constructor(
 
     private val _navigateEvent = MutableSharedFlow<Unit>()
     val navigateEvent = _navigateEvent.asSharedFlow()
+
+    private val _snackbarMessageEvent = MutableSharedFlow<Int>()
+    val snackbarMessageEvent = _snackbarMessageEvent.asSharedFlow()
 
     init {
         loadSettings()
@@ -153,6 +157,7 @@ class MainViewModel @Inject constructor(
                                 currentSessionId = progress.sessionId
                             )
                         }
+                        _snackbarMessageEvent.emit(R.string.upload_success_snackbar)
                         navigateToMainScreen()
                     }
 

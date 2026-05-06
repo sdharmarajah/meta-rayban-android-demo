@@ -16,6 +16,7 @@ package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -61,7 +63,7 @@ fun StreamScreen(
         ),
 ) {
     val streamUiState by streamViewModel.uiState.collectAsStateWithLifecycle()
-
+    val state by mainViewModel.uiState.collectAsState()
 
     LaunchedEffect(Unit) { streamViewModel.startStream() }
 
@@ -86,9 +88,14 @@ fun StreamScreen(
             }
         }
         if (streamUiState.streamSessionState == StreamSessionState.STARTING) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center),
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
         }
 
         Box(modifier = Modifier
@@ -117,6 +124,7 @@ fun StreamScreen(
                 // Photo capture button
                 CaptureButton(
                     onClick = { streamViewModel.capturePhoto() },
+                    enabled = !state.isUploading,
                 )
             }
         }
@@ -135,8 +143,6 @@ fun StreamScreen(
             )
         }
     }
-
-    val state by mainViewModel.uiState.collectAsState()
 
     UploadProgressDialog(
         isUploading = state.isUploading,

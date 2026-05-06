@@ -49,9 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -82,15 +80,15 @@ fun NonStreamScreen(
 
   MaterialTheme(colorScheme = darkColorScheme()) {
     Box(
-        modifier = modifier.fillMaxSize().background(Color.Black).padding(all = 24.dp),
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(all = 24.dp),
         contentAlignment = Alignment.Center,
     ) {
       Box(modifier = Modifier.align(Alignment.TopEnd).systemBarsPadding()) {
         IconButton(onClick = { dropdownExpanded = true }) {
           Icon(
               imageVector = Icons.Default.LinkOff,
-              contentDescription = "DisconnectIcon",
-              tint = Color.White,
+              contentDescription = stringResource(R.string.disconnect_from_glasses),
+              tint = MaterialTheme.colorScheme.onBackground,
               modifier = Modifier.size(28.dp),
           )
         }
@@ -103,7 +101,11 @@ fun NonStreamScreen(
               text = {
                 Text(
                     stringResource(R.string.unregister_button_title),
-                    color = if (isDisconnectEnabled) AppColor.Red else Color.Gray,
+                    color = if (isDisconnectEnabled) {
+                      AppColor.Red
+                    } else {
+                      MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    },
                 )
               },
               enabled = isDisconnectEnabled,
@@ -124,20 +126,20 @@ fun NonStreamScreen(
         Icon(
             painter = painterResource(id = R.drawable.camera_access_icon),
             contentDescription = stringResource(R.string.camera_access_icon_description),
-            tint = Color.White,
-            modifier = Modifier.size(80.dp * LocalDensity.current.density),
+            tint = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.size(80.dp),
         )
         Text(
             text = stringResource(R.string.non_stream_screen_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
             text = stringResource(R.string.non_stream_screen_description),
             textAlign = TextAlign.Center,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onBackground,
         )
       }
 
@@ -153,14 +155,14 @@ fun NonStreamScreen(
           ) {
             Icon(
                 painter = painterResource(id = R.drawable.hourglass_icon),
-                contentDescription = "Waiting for device",
-                tint = Color.White.copy(alpha = 0.7f),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                 modifier = Modifier.size(16.dp),
             )
             Text(
                 text = stringResource(R.string.waiting_for_active_device),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
           }
         }

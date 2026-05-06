@@ -27,14 +27,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,7 +73,7 @@ fun HomeScreen(
           painter = painterResource(id = R.drawable.camera_access_icon),
           contentDescription = stringResource(R.string.camera_access_icon_description),
           tint = AppColor.DeepBlue,
-          modifier = Modifier.size(80.dp * LocalDensity.current.density),
+          modifier = Modifier.size(80.dp),
       )
       Column(
           verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -105,7 +104,7 @@ fun HomeScreen(
       // App Registration Button
       Text(
           text = stringResource(R.string.home_redirect_message),
-          color = Color.Gray,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
           modifier = Modifier.padding(horizontal = 24.dp),
       )
@@ -143,7 +142,7 @@ private fun TipItem(
           fontSize = 20.sp,
           fontWeight = FontWeight.SemiBold,
       )
-      Text(text = text, color = Color.Gray)
+      Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
   }
 }

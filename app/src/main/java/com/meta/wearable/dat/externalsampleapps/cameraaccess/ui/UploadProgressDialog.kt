@@ -1,10 +1,18 @@
 package com.meta.wearable.dat.externalsampleapps.cameraaccess.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import com.meta.wearable.dat.externalsampleapps.cameraaccess.R
 
 @Composable
 fun UploadProgressDialog(
@@ -16,37 +24,52 @@ fun UploadProgressDialog(
 ) {
     if (!isUploading && errorText == null) return
 
+    val isError = errorText != null
+
     AlertDialog(
         onDismissRequest = {
-            if (errorText != null) {
+            // Only allow dismissal when an error is being shown.
+            // While actively uploading, taps outside / back press should be ignored.
+            if (isError) {
                 onDismissError()
+                onDismissed()
             }
-            onDismissed()
         },
+        properties = DialogProperties(
+            dismissOnBackPress = isError,
+            dismissOnClickOutside = isError,
+        ),
         title = {
             Text(
-                text = when {
-                    errorText != null -> "Upload Failed"
-                    else -> "Uploading Image"
-                }
+                text = stringResource(
+                    if (isError) R.string.upload_dialog_title_failed
+                    else R.string.upload_dialog_title_uploading
+                )
             )
         },
         text = {
-            Column {
-                if (errorText != null) {
-                    Text(text = errorText)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (isError) {
+                    Text(text = errorText ?: "")
                 } else {
-                    Text(text = progressText ?: "Please wait...")
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text(
+                        text = progressText
+                            ?: stringResource(R.string.upload_dialog_default_progress)
+                    )
                 }
             }
         },
         confirmButton = {
-            if (errorText != null) {
+            if (isError) {
                 TextButton(onClick = {
                     onDismissError()
                     onDismissed()
                 }) {
-                    Text("OK")
+                    Text(stringResource(R.string.upload_dialog_ok))
                 }
             }
         }
