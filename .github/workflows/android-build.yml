@@ -25,6 +25,8 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.MWDAT_GITHUB_TOKEN }}
         run: ./gradlew :app:assembleDebug
 
       - name: Upload APK artifact
